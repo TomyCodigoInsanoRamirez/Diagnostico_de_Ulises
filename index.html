@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Estudiantes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div class="header-title">
+        <div class="header-icon">&#127979;</div>
+        <div>
+          <h1>EduManager</h1>
+          <p class="header-subtitle">Sistema de Gestión de Estudiantes</p>
+        </div>
+      </div>
+      <button id="btnAdd" class="btn btn-primary">+ Nuevo Estudiante</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <div class="stats-bar">
+        <div class="stat-card">
+          <span class="stat-number" id="totalStudents">0</span>
+          <span class="stat-label">Total Estudiantes</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="totalCareers">0</span>
+          <span class="stat-label">Carreras</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="avgGrade">0.0</span>
+          <span class="stat-label">Promedio General</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-wrapper">
+          <span class="search-icon">&#128269;</span>
+          <input type="text" id="searchInput" placeholder="Buscar por nombre, matrícula o correo..." class="search-input">
+        </div>
+        <select id="filterCarrera" class="filter-select">
+          <option value="">Todas las carreras</option>
+        </select>
+        <select id="filterSemestre" class="filter-select">
+          <option value="">Todos los semestres</option>
+          <option value="1">Semestre 1</option>
+          <option value="2">Semestre 2</option>
+          <option value="3">Semestre 3</option>
+          <option value="4">Semestre 4</option>
+          <option value="5">Semestre 5</option>
+          <option value="6">Semestre 6</option>
+          <option value="7">Semestre 7</option>
+          <option value="8">Semestre 8</option>
+          <option value="9">Semestre 9</option>
+        </select>
+      </div>
+
+      <div id="studentsGrid" class="students-grid"></div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon">&#128218;</div>
+        <h3>No se encontraron estudiantes</h3>
+        <p>Intenta cambiar los filtros o registra un nuevo estudiante.</p>
+        <button class="btn btn-primary" onclick="document.getElementById('btnAdd').click()">+ Nuevo Estudiante</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Modal: Crear / Editar -->
+  <div id="modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Nuevo Estudiante</h2>
+        <button class="btn-close" id="btnCloseModal">&times;</button>
+      </div>
+      <form id="studentForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="studentId">
+
+          <div class="form-group">
+            <label for="nombre">Nombre completo <span class="required">*</span></label>
+            <input type="text" id="nombre" placeholder="Ej: Juan García López" maxlength="80">
+            <span class="field-error" id="err-nombre"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="matricula">Matrícula <span class="required">*</span></label>
+              <input type="text" id="matricula" placeholder="Ej: 20231TN001" maxlength="20">
+              <span class="field-error" id="err-matricula"></span>
+            </div>
+            <div class="form-group">
+              <label for="semestre">Semestre <span class="required">*</span></label>
+              <select id="semestre">
+                <option value="">Seleccionar</option>
+                <option value="1">1°</option>
+                <option value="2">2°</option>
+                <option value="3">3°</option>
+                <option value="4">4°</option>
+                <option value="5">5°</option>
+                <option value="6">6°</option>
+                <option value="7">7°</option>
+                <option value="8">8°</option>
+                <option value="9">9°</option>
+              </select>
+              <span class="field-error" id="err-semestre"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Correo electrónico <span class="required">*</span></label>
+            <input type="email" id="email" placeholder="correo@utez.edu.mx" maxlength="80">
+            <span class="field-error" id="err-email"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="carrera">Carrera <span class="required">*</span></label>
+            <select id="carrera">
+              <option value="">Seleccionar carrera</option>
+              <option value="ITIC">Ing. en Tecnologías de la Información y Comunicación</option>
+              <option value="ISW">Ing. en Desarrollo de Software</option>
+              <option value="IIA">Ing. en Inteligencia Artificial</option>
+              <option value="ICI">Ing. en Ciberseguridad</option>
+              <option value="IGE">Ing. en Gestión Empresarial</option>
+              <option value="IIN">Ing. Industrial</option>
+            </select>
+            <span class="field-error" id="err-carrera"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="promedio">Promedio (0 – 10)</label>
+              <input type="number" id="promedio" min="0" max="10" step="0.1" placeholder="Ej: 9.2">
+              <span class="field-error" id="err-promedio"></span>
+            </div>
+            <div class="form-group">
+              <label for="status">Estatus</label>
+              <select id="status">
+                <option value="Activo">Activo</option>
+                <option value="Baja temporal">Baja temporal</option>
+                <option value="Egresado">Egresado</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSave">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmar eliminación -->
+  <div id="deleteModal" class="modal-overlay hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header modal-header-danger">
+        <h2>&#9888; Confirmar eliminación</h2>
+        <button class="btn-close" id="btnCloseDelete">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas eliminar a</p>
+        <p class="delete-name" id="deleteStudentName"></p>
+        <p class="warning-text">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnCancelDelete">Cancelar</button>
+        <button class="btn btn-danger" id="btnConfirmDelete">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
